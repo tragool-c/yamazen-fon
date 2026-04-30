@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yamazen Thailand สาขาศรีราชา — Strategic Transformation App</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#00A8A9;--teal-light:#00C8C9;--teal-dim:rgba(0,168,169,0.12);
+  --navy:#0A1828;--navy-mid:#0F2235;--navy-light:#1A3048;
+  --orange:#E8690A;--orange-dim:rgba(232,105,10,0.12);
+  --bg:#0A1828;--bg-card:#0F2235;--bg-hover:#1A3048;
+  --border:rgba(0,168,169,0.18);--text:#E8F0F8;--text-sub:#8BA4BF;--text-muted:#4A6278;
+  --success:#10B981;--warning:#F59E0B;--danger:#EF4444;--info:#3B82F6;--purple:#8B5CF6;
+  --font-ui:'Barlow Condensed','Sarabun',sans-serif;--font-body:'Sarabun',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+::-webkit-scrollbar{height:6px;width:6px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px}
+
+/* ── HEADER ── */
+.app-header{
+  background:linear-gradient(135deg,#0F2235,#132B42,#0A1828);
+  border-bottom:3px solid var(--teal);padding:24px 20px 20px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.app-header::before{content:'';position:absolute;top:-60%;right:-15%;width:350px;height:350px;background:radial-gradient(circle,rgba(0,168,169,0.06),transparent 70%);border-radius:50%}
+.header-tag{display:inline-block;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);background:var(--teal-dim);border:1px solid rgba(0,168,169,0.3);padding:3px 14px;border-radius:20px;margin-bottom:8px}
+.header-title{font-family:var(--font-ui);font-size:clamp(18px,4vw,24px);font-weight:700;line-height:1.2;margin-bottom:4px}
+.header-sub{font-size:13px;color:var(--text-sub)}
+
+/* ── NAV ── */
+.nav-bar{position:sticky;top:0;z-index:100;background:rgba(10,24,40,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);overflow-x:auto;white-space:nowrap;padding:0 8px;display:flex}
+.nav-btn{display:inline-flex;align-items:center;gap:4px;background:transparent;border:none;color:var(--text-sub);padding:10px 12px;font-family:var(--font-ui);font-size:12px;font-weight:400;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;flex-shrink:0}
+.nav-btn:hover{color:var(--teal)}
+.nav-btn.active{color:var(--teal);font-weight:700;border-bottom-color:var(--teal)}
+
+/* ── FILTER ── */
+.filter-bar{padding:12px 20px 0;display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:var(--font-ui)}
+.filter-btn:hover{border-color:var(--teal);color:var(--teal)}
+.filter-btn.active{background:var(--teal-dim);border-color:rgba(0,168,169,0.4);color:var(--teal)}
+
+/* ── CONTENT ── */
+.container{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.section-header{margin-bottom:16px}
+.section-num{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:0.15em;color:var(--orange);text-transform:uppercase}
+.section-title{font-family:var(--font-ui);font-size:20px;font-weight:700;margin:2px 0 4px}
+.section-desc{font-size:13px;color:var(--text-sub)}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;text-align:center;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.kpi-label{font-family:var(--font-ui);font-size:10px;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;font-weight:600}
+.kpi-val{font-family:var(--font-ui);font-size:28px;font-weight:700;margin:2px 0}
+.kpi-sub{font-size:11px;color:var(--text-sub)}
+
+/* ── CARDS ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s;border-left:4px solid var(--teal)}
+.card:hover{border-color:rgba(0,168,169,0.35)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h3{font-family:var(--font-ui);font-size:14px;font-weight:600;line-height:1.4;margin:4px 0}
+.card p{font-size:13px;color:var(--text-sub);margin:0}
+.card-arrow{font-size:16px;color:var(--text-muted);transition:transform 0.2s;flex-shrink:0;margin-top:4px}
+.card.open .card-arrow{transform:rotate(180deg)}
+.card-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.card.open .card-body{display:block}
+.card-body ul{padding-left:18px;margin:0}
+.card-body li{font-size:13px;color:var(--text-sub);margin-bottom:4px;line-height:1.6}
+.card-body li::marker{color:var(--teal)}
+.action-box{margin-top:10px;border-radius:6px;padding:8px 12px}
+.action-label{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:2px}
+.action-text{font-size:12px;color:var(--text-sub)}
+
+/* ── BADGE ── */
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--font-ui);letter-spacing:0.04em}
+.badge-critical{background:rgba(239,68,68,0.1);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+.badge-high{background:rgba(232,105,10,0.1);color:var(--orange);border:1px solid rgba(232,105,10,0.3)}
+.badge-medium{background:rgba(245,158,11,0.1);color:var(--warning);border:1px solid rgba(245,158,11,0.3)}
+.badge-low{background:rgba(0,168,169,0.1);color:var(--teal);border:1px solid rgba(0,168,169,0.3)}
+.badge-opportunity{background:rgba(16,185,129,0.1);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin:16px 0;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--navy-light);color:var(--teal);padding:10px 12px;text-align:left;font-family:var(--font-ui);font-weight:600;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text-sub)}
+tr:hover td{background:var(--bg-hover)}
+td.hl{color:var(--text);font-weight:600}
+
+/* ── CHART ── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:16px 0}
+.chart-box{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.chart-label{font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--text-sub);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:28px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--teal),var(--orange),var(--purple));border-radius:2px}
+.tl-item{position:relative;margin-bottom:24px;padding-left:20px}
+.tl-dot{position:absolute;left:-24px;top:4px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg)}
+.tl-phase{font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.tl-title{font-family:var(--font-ui);font-size:16px;font-weight:600;margin:2px 0 6px}
+.tl-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px}
+.tl-sub{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text-sub)}
+
+/* ── COUNTER ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat-box{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.stat-val{font-family:var(--font-ui);font-size:32px;font-weight:700}
+.stat-label{font-size:12px;color:var(--text-sub)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.toolbar-info{font-size:13px;color:var(--text-sub)}
+.toolbar-btn{background:transparent;border:1px solid var(--border);color:var(--teal);padding:5px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-family:var(--font-ui);font-weight:600;transition:all 0.15s}
+.toolbar-btn:hover{background:var(--teal-dim);border-color:var(--teal)}
+
+.empty{text-align:center;padding:40px;color:var(--text-muted);font-size:14px}
+
+/* ── FOOTER ── */
+.app-footer{text-align:center;padding:20px;border-top:2px solid var(--teal);background:linear-gradient(to top,rgba(0,168,169,0.03),transparent)}
+.footer-credit{font-size:13px;color:var(--text-sub);font-weight:600}
+.footer-note{font-size:11px;color:var(--text-muted);margin-top:4px}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important}
+
+@media(max-width:768px){
+  .card-grid{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-row{grid-template-columns:1fr}
+  .tl-items{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="app-header">
+  <div class="header-tag">Strategic Transformation Web App</div>
+  <h1 class="header-title">YAMAZEN THAILAND — สาขาศรีราชา</h1>
+  <p class="header-sub">แผนปรับตัว 2026–2028 | 10 หมวด 34 ข้อเสนอ | Interactive Report</p>
+</header>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav-bar" id="navBar"></nav>
+
+<!-- ═══ FILTER ═══ -->
+<div class="filter-bar" id="filterBar"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="container" id="mainContent"></div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="app-footer">
+  <div class="footer-credit">Prepared by ตระกูล ไชยบำรุง | AI-Assisted Strategic Analysis</div>
+  <div class="footer-note">Confidential — For Discussion Purposes Only | April 2026</div>
+</footer>
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const SECTIONS = [
+  {id:"exec",icon:"📋",label:"Executive Summary"},
+  {id:"s1",icon:"🏗️",label:"โครงสร้างองค์กร"},
+  {id:"s2",icon:"🎯",label:"กลยุทธ์ลูกค้า"},
+  {id:"s3",icon:"🔧",label:"ผลิตภัณฑ์/บริการ"},
+  {id:"s4",icon:"💻",label:"Digital/IT"},
+  {id:"s5",icon:"👥",label:"บุคลากร"},
+  {id:"s6",icon:"💰",label:"การเงิน/กำไร"},
+  {id:"s7",icon:"📣",label:"การตลาด"},
+  {id:"s8",icon:"🔩",label:"After-Sales"},
+  {id:"s9",icon:"⚠️",label:"ความเสี่ยง"},
+  {id:"s10",icon:"🗺️",label:"Roadmap"},
+];
+
+const KPIS = [
+  {label:"รายได้ YMZ TH 2023",value:"2.04B",sub:"CAGR 5Y: -1%",color:"#EF4444"},
+  {label:"บริษัทแม่ Net Sales",value:"¥516B",sub:"FY2024 +1.8% YoY",color:"#00A8A9"},
+  {label:"ASEAN Q3 FY25",value:"▲",sub:"เกินปีก่อน",color:"#10B981"},
+  {label:"GDP ไทย 2026F",value:"1.6%",sub:"World Bank",color:"#F59E0B"},
+  {label:"FDI Applications",value:"×2",sub:"เพิ่มเกือบเท่าตัว",color:"#3B82F6"},
+  {label:"EEC Phase 2",value:"77",sub:"Projects 2025-2027",color:"#8B5CF6"},
+];
+
+const PRIO = {
+  critical:{label:"วิกฤต",color:"#EF4444",bg:"rgba(239,68,68,0.1)",bd:"rgba(239,68,68,0.3)"},
+  high:{label:"สูง",color:"#E8690A",bg:"rgba(232,105,10,0.1)",bd:"rgba(232,105,10,0.3)"},
+  medium:{label:"ปานกลาง",color:"#F59E0B",bg:"rgba(245,158,11,0.1)",bd:"rgba(245,158,11,0.3)"},
+  low:{label:"ต่ำ",color:"#00A8A9",bg:"rgba(0,168,169,0.1)",bd:"rgba(0,168,169,0.3)"},
+  opportunity:{label:"โอกาส",color:"#10B981",bg:"rgba(16,185,129,0.1)",bd:"rgba(16,185,129,0.3)"},
+};
+
+const ITEMS=[
+{id:1,sec:"s1",p:"critical",t:"ยกระดับสาขาเป็น Sub-Profit Center",d:"สาขาปัจจุบันเป็นแค่ satellite office — ไม่มี P&L ของตัวเอง",b:["ตั้ง Branch P&L แยก — วัด revenue, gross margin, SG&A ชัดเจน","กำหนด authority limit ให้ Branch Manager อนุมัติ quotation ≤500K THB","สร้าง Branch KPI Dashboard รายงานตรงถึง MD"],a:"เสนอ Sub-Profit Center ต่อ MD Dozono | เริ่ม Q3/2026"},
+{id:2,sec:"s1",p:"high",t:"ตั้ง Branch Manager คนไทยที่มีอำนาจจริง",d:"การตัดสินใจผ่าน BKK ทำให้ response ช้ากว่าคู่แข่ง",b:["Decision authority สำหรับ pricing, credit term, dispatch","รายงานตรง GM ไม่ผ่าน layer BKK","มี budget marketing/event ของสาขา"],a:"คัดเลือก/promote | JD: industrial sales ≥10 ปี"},
+{id:3,sec:"s1",p:"medium",t:"จัดทีมตาม Solution ไม่ใช่ Product",d:"โครงสร้างแบ่งตาม 機械/機工 แบบญี่ปุ่น — ลูกค้าไทยคิดตามปัญหา",b:["Team A: Machining Solution (CNC+Tooling+Fixture)","Team B: Automation & FA (Robot+Conveyor+IoT)","Team C: Consumables & Service (Recurring)"],a:"ร่าง org chart ใหม่ | Pilot 6 เดือน"},
+{id:4,sec:"s1",p:"medium",t:"ตั้ง ASEAN Coordination Desk",d:"ลูกค้ามีโรงงานหลาย site ควร cross-sell ข้ามประเทศ",b:["1 คนประสาน ASEAN — pass lead เมื่อลูกค้า expand","Shared CRM ระหว่างสาขา ASEAN"],a:"เริ่ม Q1/2027 หลัง CRM go-live"},
+{id:5,sec:"s2",p:"critical",t:'สร้าง "New Factory Radar"',d:"โรงงานใหม่ EEC ต้องซื้อเครื่องจักรทั้งหมด = โอกาสมูลค่าสูง",b:["Monitor BOI approval list รายเดือน","Monitor Construction Permits จาก อบต./เทศบาล","Alert → Sales visit ภายใน 2 สัปดาห์"],a:"มอบหมาย 1 คนดู BOI | สร้าง tracker | เริ่มทันที"},
+{id:6,sec:"s2",p:"high",t:"รุก China+1 — จ้าง Chinese Sales",d:"โรงงานจีน/ไต้หวัน relocate เพิ่มเร็ว ต้องมี Sales พูดจีน",b:["จ้าง Sales Engineer พูดจีนกลาง","Marketing material ภาษาจีน","เข้าร่วม Chinese Business Association"],a:"จ้าง 1 คน | Q4/2026"},
+{id:7,sec:"s2",p:"opportunity",t:"Top 20 Key Account Program",d:"ลูกค้า 20 รายใหญ่สุดให้บริการ VIP",b:["Dedicated AM ≤10 ราย/คน","Quarterly Business Review ที่โรงงาน","Priority response ≤2 ชม.","Annual Capex Planning Session"],a:"เลือก Top 20 | เริ่ม Q4/2026"},
+{id:8,sec:"s2",p:"medium",t:"Bizcom Push — ลด Cost-to-Serve SME",d:"ลูกค้า SME สั่งรายย่อยไม่คุ้ม Sales visit",b:["ดัน e-commerce Segment D สั่งออนไลน์","Telesales 1 คนดูแล SME ผ่าน LINE","Free Delivery Day เดือนละ 2 ครั้ง"],a:"เริ่ม Bizcom campaign Q1/2027"},
+{id:9,sec:"s3",p:"critical",t:"Automation & FA Solution Package",d:"Demand สูงสุดของลูกค้า EEC คือ automation",b:['Smart Cell: CNC+Robot+Measuring+Conveyor','Line Automation: Full turnkey','Retrofit: เพิ่ม automation ให้เครื่องเก่า'],a:"สร้าง 3 package + demo showroom | Q3/2026"},
+{id:10,sec:"s3",p:"high",t:"Preventive Maintenance Contract",d:"เครื่องที่ขายไป = ฐาน recurring revenue",b:["PM contract: ตรวจเช็ค 2-4 ครั้ง/ปี + priority repair","ราคา: 3-5% ของราคาเครื่อง/ปี","Target: 30% install base ภายใน 2 ปี","IoT sensor → Predictive Maintenance"],a:"est. 7.5M THB recurring/year เมื่อถึง target"},
+{id:11,sec:"s3",p:"opportunity",t:"Energy-Saving & Green Equipment",d:"EEC push carbon neutrality — Yamazen มี GBP",b:["Energy-efficient compressor, inverter, LED","CO₂ reduction → ESG report",'Energy Audit ฟรี → ขาย equipment ตามผล'],a:"Pilot 5 โรงงาน | Q2/2027"},
+{id:12,sec:"s3",p:"medium",t:"Used Machine Brokerage",d:"โรงงานปิด/ลดสาย = เครื่องมือสองหาเจ้าของใหม่",b:["รับฝากขาย: ตรวจสภาพ+ตั้งราคา+จับคู่","Commission 5-10% ไม่ต้องลงทุน stock","SME เข้าถึงเครื่องคุณภาพดีราคาถูก"],a:"เปิดบริการ Q1/2028"},
+{id:13,sec:"s3",p:"medium",t:"Cutting Tool Management Service",d:"บริหาร tool ลด cost 10-20% ผ่าน optimization",b:["ตู้จ่าย tool อัตโนมัติ (vending)","วิเคราะห์ tool life → แนะนำ tool ดีกว่า","Consignment stock: จ่ายเมื่อใช้จริง"],a:"Pilot Top 5 ลูกค้า | Q3/2027"},
+{id:14,sec:"s3",p:"low",t:"Training & Consulting Service",d:"โรงงานขาด operator มีทักษะ — Yamazen สอนได้",b:["CNC Operation 5-15K/คน","Robot Programming — partner FANUC/Yaskawa","Factory layout optimization"],a:"เปิดหลักสูตรแรก Q2/2027"},
+{id:15,sec:"s4",p:"critical",t:"CRM System — เลิก Excel จัดการลูกค้า",d:"ข้อมูลกระจายใน Excel ส่วนตัว Sales แต่ละคน",b:["ใช้ CRM (Salesforce/HubSpot/Zoho)","ทุก visit บันทึกใน CRM (mobile)","Pipeline, win rate real-time","Auto-alert ลูกค้าไม่สั่ง >6 เดือน"],a:"เลือก platform → go-live Q4/2026"},
+{id:16,sec:"s4",p:"high",t:"Machine Install Base Map",d:"ไม่รู้ว่าเครื่องที่ขายทั้งหมดอยู่ที่ไหน",b:["Database: ลูกค้า, model, serial, warranty","Plot แผนที่ → service route","Alert เครื่องอายุ >5 ปี → replacement"],a:"เริ่มรวบรวม Q3/2026"},
+{id:17,sec:"s4",p:"opportunity",t:"IoT Remote Monitoring",d:"ติด sensor บนเครื่อง → monitor จากระยะไกล",b:["Vibration+Temp sensor (~5K/เครื่อง)","Dashboard สถานะ → แจ้งเตือนก่อนพัง","2-5K/เครื่อง/เดือน = recurring","แตกต่างจากคู่แข่งจีน"],a:"Pilot 10 เครื่อง Q2/2027 → Scale 100"},
+{id:18,sec:"s4",p:"medium",t:"LINE OA สาขาศรีราชา",d:"ช่องทางสื่อสารตรงกับลูกค้าในพื้นที่",b:["Service request, สั่ง consumables ผ่าน LINE","Auto-reply: ราคา, order status","Push: โปรโมชั่น, งาน, สินค้าใหม่"],a:"สร้าง LINE OA | Q3/2026"},
+{id:19,sec:"s4",p:"low",t:"Data Analytics for Sales",d:"ใช้ data ขับเคลื่อนการขาย",b:["Predict purchase pattern","Optimize pricing จาก win rate","Heatmap พื้นที่ demand สูง"],a:"หลัง CRM go-live | H2/2027"},
+{id:20,sec:"s5",p:"high",t:"Skill Matrix & Career Path",d:"กำหนด competency + เส้นทางเติบโต",b:["Competency: Technical+Sales+Language","Career: Junior→Senior→AM→Branch Mgr","ส่งคนฝึกที่ญี่ปุ่น 3-6 เดือน","Pay-for-Skill ตาม cert"],a:"สร้าง framework Q4/2026"},
+{id:21,sec:"s5",p:"medium",t:"Incentive Structure ใหม่",d:"Reward recurring revenue ไม่ใช่แค่ machine sales",b:["Commission PM Contract + consumables","Team bonus เมื่อสาขาถึง target","Annual trip top performer"],a:"ออกแบบ Q1/2027"},
+{id:22,sec:"s5",p:"low",t:"Keyman Risk Mitigation",d:"Sales ลาออก → ลูกค้าไม่หายตาม",b:["CRM บังคับใช้ (ข้อมูลในระบบ)","Backup person ทุก account","SOP Sales process"],a:"ผูกกับ CRM implementation"},
+{id:23,sec:"s6",p:"critical",t:"แก้ CAGR -1% — หยุดหดตัว",d:"รายได้ย้อน 5 ปีติดลบ ต้องกลับทิศ",b:["กระจายจาก auto → EV, semi, data center","เพิ่ม service+consumables (recession-proof)","ขาย value ไม่ใช่ราคา","New Factory Radar"],a:"Target: CAGR ≥5% ภายใน FY2027"},
+{id:24,sec:"s6",p:"high",t:"Recurring Revenue 20%→35%",d:"รายได้ที่ไม่หายตามวัฏจักร",b:["PM Contract: 7.5M/yr","Consumables: +15% YoY","IoT: 2.4-6M/yr","Training: 2M/yr"],a:"Target: 35% recurring by 2028"},
+{id:25,sec:"s6",p:"medium",t:"SG&A Cost Control",d:"ลดต้นทุนต่อ deal โดยไม่ลดคุณภาพ",b:["ค่าเช่า Pinthong ไม่แพง","Sales ประจำพื้นที่ ลด travel","Digital marketing แทน exhibition"],a:"SG&A ratio target ≤18%"},
+{id:26,sec:"s6",p:"opportunity",t:"ASEAN Cross-selling Revenue",d:"ลูกค้า expand ข้ามประเทศ = referral",b:["Referral fee 1-2%","Yamazen มี sub ทุกประเทศ","เพิ่มรายได้ไม่ลงทุนเพิ่ม"],a:"เริ่มพร้อม ASEAN Desk"},
+{id:27,sec:"s7",p:"high",t:"Permanent Showroom & Demo Center",d:"ยกระดับจาก private show เป็น showroom ถาวร",b:["Automation solutions จริง: robot, measuring, IoT","Walk-in ทุกวัน, demo นัดล่วงหน้า","Workshop เดือนละ 1-2 ครั้ง","Budget ~1-2M THB + demo จาก maker"],a:"Grand Opening Q1/2027"},
+{id:28,sec:"s7",p:"opportunity",t:"Private Show ×2/ปี",d:"เพิ่มความถี่ + ขนาดงาน",b:["2 ครั้ง/ปี (มิ.ย.+พ.ย.)","เชิญ 80-150 ราย, Theme แต่ละครั้ง","Close rate 20-30% ภายใน 3 เดือน"],a:"จัดครั้งแรก พ.ย. 2026"},
+{id:29,sec:"s7",p:"medium",t:"Digital Content Marketing",d:"สร้าง presence ออนไลน์ศรีราชา",b:["YouTube case study ลูกค้า","Facebook/LINE เทคนิคช่าง","Yamazen Academy online","Email newsletter รายเดือน"],a:"เริ่มผลิต content Q4/2026"},
+{id:30,sec:"s7",p:"low",t:"Community & Network Building",d:"สร้างเครือข่ายใน EEC",b:["JCC, Chinese Business Association","Partner สจล./ม.บูรพา","Sponsor industry event"],a:"เริ่มเข้าร่วม Q3/2026"},
+{id:31,sec:"s8",p:"critical",t:"Service Team ประจำสาขา",d:"ลูกค้าต้องรอช่างจาก BKK 1-3 วัน",b:["Tech 2 คน (CNC+ไฟฟ้า)","Service Van+tools+spare parts","Response: Pinthong ≤2 ชม., Rayong ≤4 ชม.","24/7 hotline สำหรับ PM Contract"],a:"จ้าง 2 คน + ซื้อ van | Q3/2026"},
+{id:32,sec:"s8",p:"high",t:"Spare Parts Mini-Stock",d:"Stock สินค้าขายบ่อย walk-in ซื้อได้ทันที",b:["Top 50 SKU cutting tools, belts, coolant","ไม่ต้องรอ BKK 1-2 วัน","Investment ~1-2M THB (หมุนได้)","Consignment high-value items"],a:"จัด stock Q4/2026"},
+{id:33,sec:"s8",p:"medium",t:"Service Quality Measurement",d:"วัดคุณภาพบริการอย่างเป็นระบบ",b:["CSAT survey หลังทุก visit","NPS รายไตรมาส เป้า >60","First-Time Fix Rate ≥80%","Service report ส่งลูกค้าทุกครั้ง"],a:"เริ่มวัด Q1/2027"},
+{id:34,sec:"s8",p:"low",t:"Remote Support & AR",d:"Video call support ลด travel",b:["วิศวกรแนะนำผ่าน camera","ลด travel cost ปัญหาง่ายๆ","อนาคต: AR glasses"],a:"Pilot H2/2027"},
+];
+
+const RISKS=[
+{id:"R1",n:"เศรษฐกิจไทยชะลอ",pr:5,im:8,c:"#F59E0B",m:"เพิ่ม recurring, ลดพึ่ง machine sales"},
+{id:"R2",n:"Auto sector ชะลอยาว",pr:8,im:8,c:"#EF4444",m:"กระจายไป EV, semi, data center"},
+{id:"R3",n:"คู่แข่งจีนตัดราคา",pr:8,im:8,c:"#EF4444",m:"แข่งด้วย service+solution"},
+{id:"R4",n:"Key Sales ลาออก",pr:5,im:6,c:"#F59E0B",m:"CRM บังคับ, backup person"},
+{id:"R5",n:"บริษัทแม่ตัด budget",pr:3,im:6,c:"#10B981",m:"แสดง P&L ชัดตาม PROACTIVE 2027"},
+{id:"R6",n:"Trade War / Tariff",pr:5,im:6,c:"#F59E0B",m:"กระจาย supplier, local content"},
+{id:"R7",n:"แรงงานขาดแคลน",pr:8,im:6,c:"#EF4444",m:"Career path + ขาย automation"},
+{id:"R8",n:"EEC Phase 2 ล่าช้า",pr:5,im:4,c:"#10B981",m:"กระจาย segment"},
+];
+
+const STAFF=[
+{role:"Branch Manager",cur:"ไม่มีเต็มตัว",tgt:"1",why:"ตัดสินใจ ณ จุด",when:"Q3/2026"},
+{role:"Sales — Machine Tools",cur:"2",tgt:"3",why:"New Factory + Key Account",when:"Q4/2026"},
+{role:"Sales — FA/Automation",cur:"0-1",tgt:"2",why:"Growth segment สูงสุด",when:"Q3/2026"},
+{role:"Sales — Chinese",cur:"0",tgt:"1",why:"China+1 segment",when:"Q4/2026"},
+{role:"Application Engineer",cur:"0-1",tgt:"2-3",why:"Tech support + demo",when:"Q3/2026"},
+{role:"Service Technician",cur:"0",tgt:"2",why:"ซ่อม/PM ที่สาขา",when:"Q1/2027"},
+{role:"Inside Sales",cur:"1",tgt:"2",why:"ประสาน BKK + quote",when:"Q1/2027"},
+{role:"Parts & Logistics",cur:"0",tgt:"1",why:"จัดการ mini-stock",when:"Q2/2027"},
+];
+
+const ROADMAP=[
+{phase:1,title:"Foundation",period:"Q3-Q4/2026",color:"#00A8A9",items:["แต่งตั้ง Branch Manager + P&L","จ้าง App. Engineer 2 + FA Sales 1","CRM implementation เริ่ม","Machine Install Base database","LINE OA สาขาศรีราชา","New Factory Radar (BOI)","ออกแบบ PM Contract package","Pinthong Private Show พ.ย."]},
+{phase:2,title:"Growth",period:"Q1-Q4/2027",color:"#E8690A",items:["Permanent Showroom (Q1)","Service Tech 2 + Van","Chinese Sales 1","Spare Parts Mini-Stock","PM Contract target 50","IoT Pilot 10 เครื่อง","Private Show ×2","Training business เริ่ม","CRM go-live + analytics"]},
+{phase:3,title:"Scale",period:"Q1-Q4/2028",color:"#8B5CF6",items:["PM Contract: 150","IoT Scale-up: 100 เครื่อง","Used Machine Brokerage","ASEAN Coordination Desk","Predictive sales analytics","Energy Audit & Green","Technical Center evaluation","สาขาศรีราชา ≥25% revenue"]},
+];
+
+// ═══════════════════ STATE ═══════════════════
+let activeSection = "exec";
+let activeFilter = "all";
+let openCards = new Set();
+let charts = {};
+
+// ═══════════════════ RENDER ═══════════════════
+function renderNav() {
+  const nav = document.getElementById("navBar");
+  nav.innerHTML = SECTIONS.map(s =>
+    `<button class="nav-btn ${s.id===activeSection?'active':''}" onclick="switchSection('${s.id}')">${s.icon} ${s.label}</button>`
+  ).join("");
+}
+
+function renderFilter() {
+  const bar = document.getElementById("filterBar");
+  if (["exec","s9","s10"].includes(activeSection)) { bar.innerHTML=""; return; }
+  const filters = [{k:"all",l:"ทั้งหมด"},{k:"critical",l:"วิกฤต"},{k:"high",l:"สูง"},{k:"medium",l:"ปานกลาง"},{k:"low",l:"ต่ำ"},{k:"opportunity",l:"โอกาส"}];
+  bar.innerHTML = filters.map(f =>
+    `<button class="filter-btn ${f.k===activeFilter?'active':''}" onclick="setFilter('${f.k}')">${f.l}</button>`
+  ).join("");
+}
+
+function badge(type) { const p=PRIO[type]; return `<span class="badge badge-${type}">${p.label}</span>`; }
+
+function renderCard(item) {
+  const p=PRIO[item.p]; const isOpen=openCards.has(item.id);
+  return `<div class="card ${isOpen?'open':''}" style="border-left-color:${p.color}" onclick="toggleCard(${item.id})">
+    <div class="card-top"><div style="flex:1">
+      <div class="card-meta">${badge(item.p)}<span style="font-size:11px;color:var(--text-muted)">#${String(item.id).padStart(2,'0')}</span></div>
+      <h3>${item.t}</h3><p>${item.d}</p>
+    </div><span class="card-arrow">▼</span></div>
+    <div class="card-body">
+      <ul>${item.b.map(b=>`<li>${b}</li>`).join("")}</ul>
+      ${item.a?`<div class="action-box" style="background:${p.bg};border:1px solid ${p.bd}">
+        <div class="action-label" style="color:${p.color}">▶ ACTION</div>
+        <div class="action-text">${item.a}</div>
+      </div>`:""}
+    </div></div>`;
+}
+
+function getItems(sec) {
+  let items = ITEMS.filter(i=>i.sec===sec);
+  if (activeFilter!=="all") items = items.filter(i=>i.p===activeFilter);
+  return items;
+}
+
+function renderContent() {
+  const el = document.getElementById("mainContent");
+  const sec = SECTIONS.find(s=>s.id===activeSection);
+  const idx = SECTIONS.indexOf(sec);
+
+  let html = `<div class="section-header">
+    <div class="section-num">${activeSection==="exec"?"EXECUTIVE SUMMARY":`SECTION ${String(idx).padStart(2,'0')}`}</div>
+    <div class="section-title">${sec.icon} ${sec.label}</div>
+  </div>`;
+
+  if (activeSection==="exec") html += renderExec();
+  else if (activeSection==="s5") html += renderStaff();
+  else if (activeSection==="s9") html += renderRisk();
+  else if (activeSection==="s10") html += renderRoadmap();
+  else html += renderGeneric();
+
+  el.innerHTML = html;
+  renderCharts();
+}
+
+function renderExec() {
+  const total=ITEMS.length, crit=ITEMS.filter(i=>i.p==="critical").length, high=ITEMS.filter(i=>i.p==="high").length;
+  return `<div class="kpi-grid">${KPIS.map(k=>`<div class="kpi"><div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:${k.color}"></div><div class="kpi-label">${k.label}</div><div class="kpi-val" style="color:${k.color}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join("")}</div>
+  <div class="chart-grid">
+    <div class="chart-box"><div class="chart-label">SWOT Radar — ปัจจุบัน vs เป้าหมาย</div><canvas id="radarChart"></canvas></div>
+    <div class="chart-box"><div class="chart-label">Revenue Scenario 2026–2028 (M THB)</div><canvas id="scenarioChart"></canvas></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-val" style="color:#00A8A9">${total}</div><div class="stat-label">ข้อเสนอทั้งหมด</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:#EF4444">${crit}</div><div class="stat-label">วิกฤต (ทำทันที)</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:#E8690A">${high}</div><div class="stat-label">สำคัญสูง</div></div>
+  </div>`;
+}
+
+function renderGeneric() {
+  const items = getItems(activeSection);
+  let chartHtml = "";
+  if (activeSection==="s3") chartHtml = `<div class="chart-grid"><div class="chart-box"><div class="chart-label">Revenue Mix ปัจจุบัน vs เป้าหมาย %</div><canvas id="mixChart"></canvas></div><div class="chart-box"><div class="chart-label">Gross Margin % by Stream</div><canvas id="marginChart"></canvas></div></div>`;
+  if (activeSection==="s6") chartHtml = `<div class="chart-box" style="margin-bottom:16px"><div class="chart-label">Recurring Revenue Build-up (M THB)</div><canvas id="recurringChart"></canvas></div>`;
+
+  return `${chartHtml}
+  <div class="toolbar"><span class="toolbar-info">${items.length} รายการ</span><button class="toolbar-btn" onclick="toggleAll()">ขยาย/ย่อทั้งหมด</button></div>
+  <div class="card-grid">${items.length?items.map(renderCard).join(""):'<div class="empty">ไม่มีรายการในระดับ priority ที่เลือก</div>'}</div>`;
+}
+
+function renderStaff() {
+  const items = getItems("s5");
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>ตำแหน่ง</th><th>ปัจจุบัน</th><th>แนะนำ</th><th>เหตุผล</th><th>เริ่ม</th></tr></thead>
+    <tbody>${STAFF.map(r=>`<tr><td class="hl">${r.role}</td><td>${r.cur}</td><td style="color:#00A8A9;font-weight:700">${r.tgt}</td><td>${r.why}</td><td><span class="badge badge-low">${r.when}</span></td></tr>`).join("")}
+    <tr style="background:rgba(0,168,169,0.05)"><td class="hl" style="color:#00A8A9">รวม</td><td style="font-weight:700;color:#EF4444">4-5 คน</td><td style="font-weight:700;color:#00A8A9">13-16 คน</td><td colspan="2" style="color:#E8690A;font-weight:600">ลงทุนคน = ROI สูงที่สุด</td></tr></tbody></table></div>
+  <div class="toolbar" style="margin-top:16px"><span class="toolbar-info">${items.length} รายการ</span><button class="toolbar-btn" onclick="toggleAll()">ขยาย/ย่อทั้งหมด</button></div>
+  <div class="card-grid">${items.map(renderCard).join("")}</div>`;
+}
+
+function renderRisk() {
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>ความเสี่ยง</th><th>ผลกระทบ</th><th>ความน่าจะเป็น</th><th>มาตรการรับมือ</th></tr></thead>
+    <tbody>${RISKS.map(r=>`<tr><td class="hl">${r.id}</td><td class="hl">${r.n}</td>
+    <td><span style="background:${r.im>=8?'rgba(239,68,68,0.12)':'rgba(245,158,11,0.12)'};color:${r.im>=8?'#EF4444':'#F59E0B'};padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600">${r.im}/10</span></td>
+    <td><span style="background:${r.pr>=8?'rgba(239,68,68,0.12)':r.pr>=5?'rgba(245,158,11,0.12)':'rgba(16,185,129,0.12)'};color:${r.pr>=8?'#EF4444':r.pr>=5?'#F59E0B':'#10B981'};padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600">${r.pr}/10</span></td>
+    <td style="font-size:12px">${r.m}</td></tr>`).join("")}</tbody></table></div>
+  <div class="chart-box" style="margin-top:16px"><div class="chart-label">Risk Scatter — Probability vs Impact</div><canvas id="riskChart"></canvas></div>`;
+}
+
+function renderRoadmap() {
+  return `<div class="timeline">${ROADMAP.map(p=>`<div class="tl-item">
+    <div class="tl-dot" style="background:${p.color}"></div>
+    <div class="tl-phase" style="color:${p.color}">Phase ${p.phase} — ${p.title}</div>
+    <div class="tl-title">${p.period}</div>
+    <div class="tl-items">${p.items.map((it,i)=>`<div class="tl-sub" style="border-left:3px solid ${p.color}"><span style="color:var(--text-muted);margin-right:6px;font-size:11px">${i+1}.</span>${it}</div>`).join("")}</div>
+  </div>`).join("")}</div>
+  <div class="chart-box" style="margin-top:20px"><div class="chart-label">Investment vs Revenue Impact (M THB)</div><canvas id="investChart"></canvas></div>`;
+}
+
+// ═══════════════════ CHARTS ═══════════════════
+Chart.defaults.color='#8BA4BF';
+Chart.defaults.font.family="'Barlow Condensed','Sarabun',sans-serif";
+Chart.defaults.plugins.legend.labels.boxWidth=12;
+
+function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});charts={}}
+
+function renderCharts(){
+  destroyCharts();
+  if(activeSection==="exec"){
+    const rc=document.getElementById("radarChart");
+    if(rc) charts.radar=new Chart(rc,{type:'radar',data:{labels:['Brand Trust','Product Range','Location','Service Speed','Digital/CRM','Sales HC','Pricing','Recurring Rev'],datasets:[
+      {label:'ปัจจุบัน',data:[8,8,9,4,3,4,5,3],borderColor:'#EF4444',backgroundColor:'rgba(239,68,68,0.08)',pointBackgroundColor:'#EF4444'},
+      {label:'เป้าหมาย 2028',data:[9,9,9,8,8,8,7,7],borderColor:'#00A8A9',backgroundColor:'rgba(0,168,169,0.08)',pointBackgroundColor:'#00A8A9'}
+    ]},options:{scales:{r:{min:0,max:10,ticks:{stepSize:2,color:'#4A6278',backdropColor:'transparent'},grid:{color:'rgba(0,168,169,0.12)'},pointLabels:{color:'#8BA4BF',font:{size:11}}}},plugins:{legend:{position:'bottom'}}}});
+
+    const sc=document.getElementById("scenarioChart");
+    if(sc) charts.scenario=new Chart(sc,{type:'line',data:{labels:['2023','2025','2026F','2027F','2028F'],datasets:[
+      {label:'Breakout +15%',data:[2040,2060,2369,2724,3133],borderColor:'#10B981',backgroundColor:'rgba(16,185,129,0.06)',fill:true,tension:0.3},
+      {label:'Base +5%',data:[2040,2060,2163,2271,2385],borderColor:'#00A8A9',backgroundColor:'rgba(0,168,169,0.06)',fill:true,tension:0.3},
+      {label:'Stagnation 0%',data:[2040,2060,2060,2060,2060],borderColor:'#EF4444',borderDash:[5,5],backgroundColor:'rgba(239,68,68,0.03)',fill:true,tension:0.3}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'rgba(0,168,169,0.08)'}},y:{grid:{color:'rgba(0,168,169,0.08)'},ticks:{callback:v=>v+'M'}}}}});
+  }
+
+  if(activeSection==="s3"){
+    const mc=document.getElementById("mixChart");
+    if(mc) charts.mix=new Chart(mc,{type:'bar',data:{labels:['Machine','Consumables','Service/PM','Automation','Training','IoT'],datasets:[
+      {label:'ปัจจุบัน %',data:[70,20,3,5,1,1],backgroundColor:'rgba(239,68,68,0.5)',borderColor:'#EF4444',borderWidth:1},
+      {label:'เป้า 2028 %',data:[40,20,15,15,5,5],backgroundColor:'rgba(0,168,169,0.5)',borderColor:'#00A8A9',borderWidth:1}
+    ]},options:{indexAxis:'y',plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'rgba(0,168,169,0.08)'},ticks:{callback:v=>v+'%'}},y:{grid:{color:'rgba(0,168,169,0.08)'}}}}});
+
+    const mg=document.getElementById("marginChart");
+    if(mg){const cols=['#EF4444','#F59E0B','#00A8A9','#E8690A','#8B5CF6','#10B981'];
+    charts.margin=new Chart(mg,{type:'bar',data:{labels:['Machine','Consumables','PM Contract','Automation','Training','IoT'],datasets:[{label:'Margin %',data:[12,25,45,20,60,55],backgroundColor:cols}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,168,169,0.08)'}},y:{grid:{color:'rgba(0,168,169,0.08)'},max:70,ticks:{callback:v=>v+'%'}}}}});}
+  }
+
+  if(activeSection==="s6"){
+    const rc=document.getElementById("recurringChart");
+    if(rc) charts.recurring=new Chart(rc,{type:'bar',data:{labels:['H2/2026','H1/2027','H2/2027','H1/2028','H2/2028'],datasets:[
+      {label:'PM Contract',data:[1.5,3.5,5,6,7.5],backgroundColor:'#00A8A9'},
+      {label:'Consumables',data:[2,3,4,5,6],backgroundColor:'#E8690A'},
+      {label:'IoT',data:[0.2,0.8,1.5,3,5],backgroundColor:'#3B82F6'},
+      {label:'Training',data:[0.3,0.8,1.2,1.5,2],backgroundColor:'#8B5CF6'}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:{color:'rgba(0,168,169,0.08)'}},y:{stacked:true,grid:{color:'rgba(0,168,169,0.08)'},ticks:{callback:v=>v+'M'}}}}});
+  }
+
+  if(activeSection==="s9"){
+    const rk=document.getElementById("riskChart");
+    if(rk){
+      charts.risk=new Chart(rk,{type:'scatter',data:{datasets:[{label:'Risks',data:RISKS.map(r=>({x:r.pr,y:r.im})),backgroundColor:RISKS.map(r=>r.c),pointRadius:RISKS.map(r=>r.im>=8?14:10),pointHoverRadius:RISKS.map(r=>r.im>=8?18:14)}]},
+      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return RISKS[ctx.dataIndex].id+': '+RISKS[ctx.dataIndex].n}}}},scales:{x:{title:{display:true,text:'ความน่าจะเป็น →',color:'#8BA4BF'},min:0,max:10,grid:{color:'rgba(0,168,169,0.08)'}},y:{title:{display:true,text:'ผลกระทบ →',color:'#8BA4BF'},min:0,max:10,grid:{color:'rgba(0,168,169,0.08)'}}}}});
+    }
+  }
+
+  if(activeSection==="s10"){
+    const ic=document.getElementById("investChart");
+    if(ic) charts.invest=new Chart(ic,{type:'bar',data:{labels:['Phase 1 (H2/2026)','Phase 2 (2027)','Phase 3 (2028)'],datasets:[
+      {label:'Investment',data:[3.5,8,5],backgroundColor:'rgba(239,68,68,0.6)',borderColor:'#EF4444',borderWidth:1},
+      {label:'New Revenue',data:[5,25,45],backgroundColor:'rgba(0,168,169,0.6)',borderColor:'#00A8A9',borderWidth:1}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:'rgba(0,168,169,0.08)'}},y:{grid:{color:'rgba(0,168,169,0.08)'},ticks:{callback:v=>v+'M'}}}}});
+  }
+}
+
+// ═══════════════════ ACTIONS ═══════════════════
+function switchSection(id){activeSection=id;activeFilter="all";openCards.clear();renderNav();renderFilter();renderContent();window.scrollTo({top:0,behavior:'smooth'})}
+function setFilter(f){activeFilter=f;renderFilter();renderContent()}
+function toggleCard(id){openCards.has(id)?openCards.delete(id):openCards.add(id);renderContent()}
+function toggleAll(){
+  const items=getItems(activeSection);
+  const allOpen=items.every(i=>openCards.has(i.id));
+  items.forEach(i=>allOpen?openCards.delete(i.id):openCards.add(i.id));
+  renderContent();
+}
+
+// ═══════════════════ INIT ═══════════════════
+renderNav();renderFilter();renderContent();
+</script>
+</body>
+</html>

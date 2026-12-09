@@ -1317,7 +1317,12 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    // KuRemote: never fall back to RustDesk's hosted API; use the built-in server.
+    let s0 = config::RENDEZVOUS_SERVERS[0];
+    if !s0.is_empty() {
+        return format!("http://{}:{}", s0, config::RENDEZVOUS_PORT - 2);
+    }
+    "".to_owned()
 }
 
 #[inline]

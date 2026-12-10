@@ -1,0 +1,32 @@
+# KuRemote server: the ID server (hbbs) and the relay (hbbr).
+# These are the open-source RustDesk server programs, unchanged (AGPL-3.0).
+#
+# Ports to open on the server's firewall:
+#   TCP 21115-21117, UDP 21116   (ID server and relay)
+#   TCP 21118-21119              (only needed for the web client)
+#
+# The key pair is created in ./data on first start; ./data/id_ed25519.pub is the
+# public key that goes in the KUREMOTE_KEY repository variable. Keep
+# ./data/id_ed25519 private and back it up: a new key means rebuilding the apps.
+
+services:
+  hbbs:
+    container_name: kuremote-hbbs
+    image: rustdesk/rustdesk-server:latest
+    # -k _ : only clients built with this server's key may connect.
+    command: hbbs -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    container_name: kuremote-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    restart: unless-stopped

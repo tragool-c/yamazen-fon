@@ -57,6 +57,28 @@ curl -fsSL https://raw.githubusercontent.com/tragool-c/KuRemote/main/server/inst
 - **เครื่องที่ใช้ควบคุม:** เปิด KuRemote ใส่ ID ของอีกเครื่อง แล้วใส่รหัสผ่าน
 - บน Android ถ้าจะให้คนอื่นควบคุมมือถือ ต้องอนุญาต "การเข้าถึง (Accessibility)" และ "บันทึกหน้าจอ" ตามที่แอปถาม
 
+## ให้คนอื่นใช้ KuRemote
+
+repo นี้เป็นสาธารณะ ทุกคนดาวน์โหลดโปรแกรมและซอร์สโค้ดได้ แบ่งให้คนอื่นใช้ได้ 2 แบบ:
+
+**แบบที่ 1: ใช้เซิร์ฟเวอร์ของเรา** ส่งลิงก์หน้า Releases ให้เขาดาวน์โหลดได้เลย
+- ทุกคนที่ใช้ไฟล์จากที่นี่จะต่อผ่านเซิร์ฟเวอร์ของเรา ถ้าต่อตรงไม่ได้ ข้อมูลภาพจะวิ่งผ่านเซิร์ฟเวอร์ ทำให้ใช้เน็ตของ VPS เพิ่มขึ้น
+- ความปลอดภัยไม่ลดลง การเข้าเครื่องไหนต้องรู้ ID และรหัสผ่านของเครื่องนั้นเสมอ เซิร์ฟเวอร์ทำหน้าที่แค่จับคู่และส่งต่อข้อมูลที่เข้ารหัสแล้ว
+
+**แบบที่ 2: ให้เขาใช้เซิร์ฟเวอร์ของตัวเอง** ไม่กินเน็ตของเรา
+1. กด **Fork** repo นี้ไปที่บัญชี GitHub ของเขา
+2. ตั้งเซิร์ฟเวอร์ตามข้อ 1 ด้านบน (เปลี่ยน `tragool-c/KuRemote` ในคำสั่งเป็นชื่อ repo ของเขา)
+3. ใส่ `KUREMOTE_SERVER` กับ `KUREMOTE_KEY` ใน repo ของเขา แล้วเปิด **Actions → Build KuRemote → Run workflow**
+
+ใครนำไปแก้ไขหรือแจกต่อ ต้องเปิดซอร์สโค้ดตามสัญญาอนุญาต AGPL-3.0 เหมือนกัน
+
+### In English
+
+KuRemote is a rebranded [RustDesk](https://github.com/rustdesk/rustdesk) that connects to a self-hosted server baked in at build time.
+To run your own: fork this repository, start the server with `server/install.sh` on a Linux VPS,
+set the repository variables `KUREMOTE_SERVER` (server address) and `KUREMOTE_KEY` (contents of `id_ed25519.pub`),
+then run the **Build KuRemote** workflow. Windows x64 and Android arm64 builds appear under Releases → nightly. AGPL-3.0.
+
 ## แอป Android กับการอัปเดต
 
 ตอนนี้แอป Android เซ็นด้วยกุญแจชั่วคราวที่สร้างใหม่ทุกครั้งที่ build จึงต้องถอนแอปเก่าก่อนลงตัวใหม่ ถ้าอยากอัปเดตทับได้เลย ให้สร้างกุญแจของตัวเองแล้วใส่เป็น **Secrets** ชื่อ `ANDROID_SIGNING_KEY`, `ANDROID_ALIAS`, `ANDROID_KEY_STORE_PASSWORD` และ `ANDROID_KEY_PASSWORD`

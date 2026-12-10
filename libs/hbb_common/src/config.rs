@@ -113,18 +113,17 @@ const CHARS: &[char] = &[
     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-// KuRemote: the ID/relay server and its public key are baked in at build time from
-// the KUREMOTE_SERVER and KUREMOTE_KEY environment variables (set from the GitHub
+// KuRemote: an own ID/relay server and its public key can be baked in at build time
+// from the KUREMOTE_SERVER and KUREMOTE_KEY environment variables (set from the GitHub
 // repository variables of the same name in .github/workflows/kuremote-build.yml).
-// They are empty in a local build without those variables; set the server in the
-// app's Network settings then.
+// Without them, RustDesk's free public server is used, as upstream does.
 pub const RENDEZVOUS_SERVERS: &[&str] = &[match option_env!("KUREMOTE_SERVER") {
-    Some(s) => s,
-    None => "",
+    Some(s) if !s.is_empty() => s,
+    _ => "rs-ny.rustdesk.com",
 }];
 pub const RS_PUB_KEY: &str = match option_env!("KUREMOTE_KEY") {
-    Some(s) => s,
-    None => "",
+    Some(s) if !s.is_empty() => s,
+    _ => "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=",
 };
 
 pub const RENDEZVOUS_PORT: i32 = 21116;

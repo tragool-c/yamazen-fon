@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 S = 1024  # design grid
-C1 = (249, 115, 22)  # orange, top-left
-C2 = (219, 39, 119)  # pink, bottom-right
+C1 = (12, 45, 110)  # dark blue, top-left
+C2 = (0, 0, 0)  # black, bottom-right
 WHITE = (255, 255, 255, 255)
 
 # Shapes on the 1024 grid.

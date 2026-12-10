@@ -1317,9 +1317,10 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    // KuRemote: never fall back to RustDesk's hosted API; use the built-in server.
+    // KuRemote: never fall back to RustDesk's hosted API; use the built-in server
+    // when it is our own (no API at all on RustDesk's public server).
     let s0 = config::RENDEZVOUS_SERVERS[0];
-    if !s0.is_empty() {
+    if !s0.is_empty() && !is_public(s0) {
         return format!("http://{}:{}", s0, config::RENDEZVOUS_PORT - 2);
     }
     "".to_owned()

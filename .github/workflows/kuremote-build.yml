@@ -3,7 +3,8 @@ name: Build KuRemote
 # Builds KuRemote for Windows (x64) and Android (arm64) and publishes both files
 # to the "nightly" GitHub release, where they can be downloaded without signing in.
 #
-# Needs two repository variables (Settings -> Secrets and variables -> Actions -> Variables):
+# By default the apps use RustDesk's free public server. To use your own server instead,
+# set two repository variables (Settings -> Secrets and variables -> Actions -> Variables):
 #   KUREMOTE_SERVER  the address of your ID/relay server, e.g. 203.0.113.10 or remote.example.com
 #   KUREMOTE_KEY     the server's public key: the contents of id_ed25519.pub on the server
 #
@@ -42,21 +43,14 @@ env:
 jobs:
   check-config:
     runs-on: ubuntu-latest
-    outputs:
-      configured: ${{ steps.check.outputs.configured }}
     steps:
-      - name: Check the server variables are set
-        id: check
+      - name: Check the server variables
         run: |
-          # Without them the apps still build (to check the build works), but are not published:
-          # an app with no server built in would have to be pointed at one by hand.
-          if [ -z "$KUREMOTE_SERVER" ] || [ -z "$KUREMOTE_KEY" ]; then
-            echo "::warning::KUREMOTE_SERVER and KUREMOTE_KEY are not set (Settings > Secrets and variables > Actions > Variables). Building without a server; nothing will be published."
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Server: $KUREMOTE_SERVER"
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+          if { [ -n "$KUREMOTE_SERVER" ] && [ -z "$KUREMOTE_KEY" ]; } || { [ -z "$KUREMOTE_SERVER" ] && [ -n "$KUREMOTE_KEY" ]; }; then
+            echo "::error::Set both KUREMOTE_SERVER and KUREMOTE_KEY, or neither (to use RustDesk's public server)."
+            exit 1
           fi
+          echo "Server: ${KUREMOTE_SERVER:-RustDesk public server}"
 
   generate-bridge:
     needs: [check-config]
@@ -353,8 +347,7 @@ jobs:
 
   publish:
     name: Publish to the nightly release
-    needs: [check-config, build-windows, build-android]
-    if: ${{ needs.check-config.outputs.configured == 'true' }}
+    needs: [build-windows, build-android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -381,4 +374,4 @@ jobs:
           fi
           gh release create "$tag" dist/* $flags --target "$GITHUB_SHA" \
             --title "KuRemote $tag" \
-            --notes "Built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Server: ${KUREMOTE_SERVER}"
+            --notes "Built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Server: ${KUREMOTE_SERVER:-RustDesk public server}"

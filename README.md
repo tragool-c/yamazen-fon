@@ -22,7 +22,7 @@ KuRemote สร้างจาก [RustDesk](https://github.com/rustdesk/rustdes
 เข้าเครื่องเซิร์ฟเวอร์ด้วย SSH แล้วรัน:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tragool-c/yamazen-fon/main/server/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/tragool-c/KuRemote/main/server/install.sh | sudo bash
 ```
 
 สคริปต์จะติดตั้ง Docker เปิดเซิร์ฟเวอร์ และแสดงค่า 2 ค่าตอนจบ:

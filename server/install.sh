@@ -5,7 +5,7 @@
 set -euo pipefail
 
 DIR=/opt/kuremote-server
-COMPOSE_URL="${COMPOSE_URL:-https://raw.githubusercontent.com/tragool-c/yamazen-fon/main/server/docker-compose.yml}"
+COMPOSE_URL="${COMPOSE_URL:-https://raw.githubusercontent.com/tragool-c/KuRemote/main/server/docker-compose.yml}"
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run this as root (sudo bash install.sh)." >&2
